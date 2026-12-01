@@ -1,4 +1,20 @@
+---
+title: Memoria técnica · Práctica 2
+outline: deep
+---
+
 # Práctica 2 — Simulación de AFD y AFND
+
+<div class="report-meta">
+  <p><strong>Autor:</strong> Acoidan Martín Conrado</p>
+  <p><strong>Grupo:</strong> L4</p>
+  <p><strong>Asignatura:</strong> Algorítmica y Modelos de Computación</p>
+  <p><strong>Implementación:</strong> Angular y TypeScript</p>
+</div>
+
+<div class="print-hint">
+Puedes <a href="/documentacion/downloads/memoria-practica-2-amc.pdf" download>descargar la versión PDF</a> o generar una copia actualizada mediante <strong>Imprimir → Guardar como PDF</strong>.
+</div>
 
 ## 1. Objetivo
 
