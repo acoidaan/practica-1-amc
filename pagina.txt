@@ -1,1 +1,0 @@
-pagina: https://www.practica-1-amc.vercel.app
