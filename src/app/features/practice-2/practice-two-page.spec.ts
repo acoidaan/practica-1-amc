@@ -63,6 +63,34 @@ describe('PracticeTwoPage', () => {
     expect(page.visibleStepIndex).toBe(1);
   });
 
+  it('shows every step directly on the automaton diagram', async () => {
+    const fixture = TestBed.createComponent(PracticeTwoPage);
+    const page = fixture.componentInstance;
+    page.inputText = '01';
+    page.startStepSimulation();
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.execution-status')?.textContent).toContain('Estado inicial');
+    expect(
+      [...host.querySelectorAll('.state-node-active title')].map((node) => node.textContent),
+    ).toEqual(['q0']);
+    expect(host.querySelectorAll('.transition-edge-active')).toHaveLength(0);
+
+    page.nextStep();
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(page.visibleStepIndex).toBe(1);
+    expect(host.querySelector('.execution-status')?.textContent).toContain("Consumir '0'");
+    expect(
+      [...host.querySelectorAll('.state-node-active title')].map((node) => node.textContent),
+    ).toEqual(['q1']);
+    expect(host.querySelectorAll('.transition-edge-active')).toHaveLength(1);
+  });
+
   it('reports invalid manual input without replacing the active automaton', () => {
     const fixture = TestBed.createComponent(PracticeTwoPage);
     const page = fixture.componentInstance;

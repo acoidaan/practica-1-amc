@@ -226,12 +226,13 @@ La representación es deliberadamente SVG y no depende de una biblioteca de graf
 
 El flujo de la página es:
 
-1. representación del autómata activo;
-2. definición manual, fichero o corpus;
-3. detalle técnico validado;
-4. simulación de la cadena.
+1. definición manual, fichero o corpus;
+2. detalle técnico validado;
+3. escenario de simulación con controles, diagrama e historial.
 
-Las tablas se mantienen como comprobación precisa, pero el diagrama es la representación principal. Los errores aparecen junto al editor y no sustituyen silenciosamente el último autómata válido.
+El diagrama se sitúa junto a los controles de reproducción para que la ejecución pueda seguirse directamente sobre el autómata. En escritorio se mantiene visible mientras avanza el historial; en móvil el lienzo centra automáticamente el estado o macroestado activo. Sobre el SVG se muestran el paso, el símbolo consumido y el resultado provisional.
+
+Las tablas se mantienen como comprobación precisa, pero el diagrama es la representación principal. Los errores aparecen junto al editor y no sustituyen silenciosamente el último autómata válido. Para mejorar la fluidez se eliminaron desenfoques de fondo y sombras SVG costosas, se redujeron repintados y el componente gráfico utiliza detección de cambios `OnPush`.
 
 La disposición de los estados, el editor y la simulación permanecen completamente locales. No existe backend ni se transmite el contenido de los ficheros.
 

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { downloadTextFile } from '../../browser/download-file';
@@ -31,6 +31,8 @@ type SimulationMode = 'full' | 'step';
   templateUrl: './practice-two-page.html',
 })
 export class PracticeTwoPage {
+  @ViewChild('executionStage') private executionStage?: ElementRef<HTMLElement>;
+
   readonly corpus = AUTOMATON_CORPUS;
   sourceText = DEFAULT_AFD_EXAMPLE.source;
   sourceName = DEFAULT_AFD_EXAMPLE.title;
@@ -135,6 +137,7 @@ export class PracticeTwoPage {
     this.trace = this.automaton.simulate(this.inputText);
     this.simulationMode = 'full';
     this.visibleStepIndex = this.trace.steps.length - 1;
+    this.revealExecution();
   }
 
   startStepSimulation(): void {
@@ -142,6 +145,7 @@ export class PracticeTwoPage {
     this.trace = this.automaton.simulate(this.inputText);
     this.simulationMode = 'step';
     this.visibleStepIndex = 0;
+    this.revealExecution();
   }
 
   nextStep(): void {
@@ -186,5 +190,11 @@ export class PracticeTwoPage {
         : 'Estado inicial';
     }
     return `Consumir ${formatSymbolLiteral(step.symbol)}`;
+  }
+
+  private revealExecution(): void {
+    requestAnimationFrame(() => {
+      this.executionStage?.nativeElement.scrollIntoView?.({ block: 'start' });
+    });
   }
 }

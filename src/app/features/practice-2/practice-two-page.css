@@ -14,13 +14,11 @@
   --red-soft: #fff1f0;
   --amber: #9a6700;
   --amber-soft: #fff8db;
-  --shadow: 0 1.2rem 3.5rem rgb(23 25 35 / 7%);
+  --shadow: 0 0.9rem 2.4rem rgb(23 25 35 / 6%);
 
   display: block;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 86% 5%, rgb(98 70 223 / 12%), transparent 28rem),
-    radial-gradient(circle at 8% 34%, rgb(0 132 255 / 6%), transparent 25rem), var(--page);
+  background: linear-gradient(145deg, rgb(98 70 223 / 7%), transparent 32rem), var(--page);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
 }
@@ -55,8 +53,7 @@ button:disabled {
   z-index: 20;
   top: 0;
   border-bottom: 1px solid var(--border);
-  background: rgb(248 248 251 / 82%);
-  backdrop-filter: blur(1.25rem) saturate(170%);
+  background: rgb(248 248 251 / 98%);
 }
 
 .site-nav {
@@ -152,10 +149,6 @@ main {
   line-height: 1.65;
 }
 
-.diagram-section {
-  margin-bottom: 1.25rem;
-}
-
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
@@ -168,9 +161,8 @@ main {
 .history-card {
   border: 1px solid var(--border);
   border-radius: 1.7rem;
-  background: rgb(255 255 255 / 88%);
+  background: var(--surface);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(1rem);
 }
 
 .panel {
@@ -621,7 +613,7 @@ tbody tr + tr td {
   padding: 1.25rem;
   border: 1px solid var(--border);
   border-radius: 1.35rem;
-  background: rgb(255 255 255 / 70%);
+  background: var(--surface);
 }
 
 .simulation-controls textarea {
@@ -634,12 +626,69 @@ tbody tr + tr td {
   align-items: stretch;
 }
 
-.simulation-dashboard {
+.execution-layout {
   display: grid;
-  grid-template-columns: minmax(17rem, 0.65fr) minmax(0, 1.35fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(19rem, 0.5fr);
   gap: 1.25rem;
   align-items: start;
   margin-top: 1.25rem;
+  scroll-margin-top: 5rem;
+}
+
+.execution-visual,
+.execution-sidebar {
+  min-width: 0;
+}
+
+.execution-sidebar {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.execution-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1.2rem;
+  background: #202231;
+  color: white;
+  box-shadow: 0 0.75rem 1.8rem rgb(23 25 35 / 12%);
+}
+
+.execution-status {
+  display: grid;
+  min-width: 0;
+  gap: 0.18rem;
+}
+
+.execution-status .current-label {
+  color: #bdb1ff;
+}
+
+.execution-status strong,
+.execution-status small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.execution-status strong {
+  font-size: 0.92rem;
+}
+
+.execution-status small {
+  color: #c9cbd5;
+  font-size: 0.72rem;
+}
+
+.execution-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .current-card,
@@ -674,7 +723,7 @@ tbody tr + tr td {
   margin: 1rem 0;
   padding: 1rem;
   border-radius: 1.2rem;
-  background: radial-gradient(circle, rgb(98 70 223 / 13%), transparent 70%), var(--surface-soft);
+  background: var(--surface-soft);
   text-align: center;
 }
 
@@ -706,6 +755,18 @@ tbody tr + tr td {
 .playback-controls .next-button {
   border-color: var(--violet);
   background: var(--violet);
+  color: white;
+}
+
+.execution-banner .playback-controls button:not(.next-button) {
+  border-color: rgb(255 255 255 / 20%);
+  background: rgb(255 255 255 / 9%);
+  color: white;
+}
+
+.execution-banner .playback-controls button:hover:not(:disabled) {
+  border-color: rgb(255 255 255 / 38%);
+  background: rgb(255 255 255 / 16%);
   color: white;
 }
 
@@ -804,9 +865,23 @@ tbody tr + tr td {
   margin: 0;
 }
 
+.execution-sidebar .simulation-empty {
+  min-height: 16rem;
+  margin-top: 0;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+@media (min-width: 68.01rem) and (min-height: 52rem) {
+  .execution-visual {
+    position: sticky;
+    top: 5rem;
+  }
+}
+
 @media (max-width: 68rem) {
   .workspace,
-  .simulation-dashboard {
+  .execution-layout {
     grid-template-columns: 1fr;
   }
 
@@ -838,6 +913,16 @@ tbody tr + tr td {
     grid-template-columns: 1fr;
   }
 
+  .execution-banner,
+  .execution-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .execution-actions .result-badge {
+    align-self: flex-start;
+  }
+
   .simulation-buttons .primary-button,
   .simulation-buttons .secondary-button {
     flex: 1 1 12rem;
@@ -866,10 +951,6 @@ tbody tr + tr td {
   .simulation-buttons > * {
     width: 100%;
     text-align: center;
-  }
-
-  .playback-controls {
-    grid-template-columns: 1fr;
   }
 }
 

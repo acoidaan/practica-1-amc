@@ -22,32 +22,11 @@
     </p>
   </section>
 
-  @if (automaton; as process) {
-    <section class="diagram-section" aria-labelledby="diagram-title">
-      <div class="section-heading-wide">
-        <div>
-          <p class="section-number">01 · Representación</p>
-          <h2 id="diagram-title">Autómata activo</h2>
-        </div>
-        <p>
-          El diagrama es interactivo: puedes arrastrar los estados y las transiciones activas se
-          resaltan durante la simulación.
-        </p>
-      </div>
-      <app-automaton-diagram
-        [definition]="process.definition"
-        [activeStates]="currentStep?.afterStates ?? [process.definition.initialState]"
-        [activeTransitionIds]="currentStep?.transitionIds ?? []"
-        [activeLambdaTransitionIds]="currentStep?.lambdaTransitionIds ?? []"
-      />
-    </section>
-  }
-
   <section class="workspace" aria-label="Definición del autómata">
     <article class="panel source-panel">
       <div class="panel-heading">
         <div>
-          <p class="section-number">02 · Definición</p>
+          <p class="section-number">01 · Definición</p>
           <h2>Autómata de entrada</h2>
         </div>
         <span class="source-badge" [class.source-badge-dirty]="isSourceDirty">
@@ -136,7 +115,7 @@
     <article class="panel summary-panel">
       <div class="panel-heading">
         <div>
-          <p class="section-number">03 · Detalle técnico</p>
+          <p class="section-number">02 · Detalle técnico</p>
           <h2>Resumen validado</h2>
         </div>
         @if (automaton) {
@@ -235,7 +214,7 @@
   <section class="simulation-section" aria-labelledby="simulation-title">
     <div class="section-heading-wide">
       <div>
-        <p class="section-number">04 · Simulación</p>
+        <p class="section-number">03 · Simulación visual</p>
         <h2 id="simulation-title">Cadena de entrada</h2>
       </div>
       <p>La ejecución completa y el reproductor paso a paso utilizan exactamente la misma traza.</p>
@@ -273,86 +252,131 @@
       </div>
     </div>
 
-    @if (trace; as simulation) {
-      <div class="simulation-dashboard">
-        <article class="current-card">
-          <div class="current-card-heading">
-            <div>
-              <p class="current-label">
-                {{ simulationMode === 'full' ? 'Resultado completo' : 'Configuración actual' }}
-              </p>
-              <strong> Paso {{ visibleStepIndex }} de {{ simulation.steps.length - 1 }} </strong>
+    @if (automaton; as process) {
+      <div #executionStage class="execution-layout">
+        <div class="execution-visual">
+          <div class="execution-banner" aria-live="polite">
+            <div class="execution-status">
+              @if (trace; as simulation) {
+                <p class="current-label">
+                  {{ simulationMode === 'full' ? 'Resultado visual' : 'Ejecución paso a paso' }}
+                </p>
+                @if (currentStep; as step) {
+                  <strong>{{ stepDescription(step) }}</strong>
+                }
+                <small>
+                  Paso {{ visibleStepIndex }} de {{ simulation.steps.length - 1 }} · Entrada:
+                  {{ simulation.input === '' ? 'ε' : simulation.input }}
+                </small>
+              } @else {
+                <p class="current-label">Autómata listo</p>
+                <strong>La ejecución aparecerá directamente sobre el dibujo</strong>
+                <small>Introduce una cadena y selecciona un modo de simulación.</small>
+              }
             </div>
-            @if (isSimulationComplete) {
-              <span
-                class="result-badge"
-                [class.result-accepted]="simulation.accepted"
-                [class.result-rejected]="!simulation.accepted"
-              >
-                {{ simulation.accepted ? 'ACEPTADA' : 'RECHAZADA' }}
-              </span>
-            } @else {
-              <span class="result-badge result-running">EN CURSO</span>
+
+            @if (trace; as simulation) {
+              <div class="execution-actions">
+                @if (isSimulationComplete) {
+                  <span
+                    class="result-badge"
+                    [class.result-accepted]="simulation.accepted"
+                    [class.result-rejected]="!simulation.accepted"
+                  >
+                    {{ simulation.accepted ? 'ACEPTADA' : 'RECHAZADA' }}
+                  </span>
+                } @else {
+                  <span class="result-badge result-running">EN CURSO</span>
+                }
+
+                @if (simulationMode === 'step') {
+                  <div class="playback-controls" aria-label="Controles de la simulación">
+                    <button type="button" (click)="restartSimulation()" [disabled]="!canGoBack">
+                      Reiniciar
+                    </button>
+                    <button type="button" (click)="previousStep()" [disabled]="!canGoBack">
+                      ← Anterior
+                    </button>
+                    <button
+                      type="button"
+                      class="next-button"
+                      (click)="nextStep()"
+                      [disabled]="!canAdvance"
+                    >
+                      Siguiente →
+                    </button>
+                  </div>
+                }
+              </div>
             }
           </div>
 
-          <div class="macrostate-display">
-            <span>Estado{{ simulation.automatonType === 'AFND' ? 's' : '' }}</span>
-            <strong>{{ formatStates(currentStep?.afterStates ?? []) }}</strong>
-          </div>
+          <app-automaton-diagram
+            [definition]="process.definition"
+            [activeStates]="currentStep?.afterStates ?? [process.definition.initialState]"
+            [activeTransitionIds]="currentStep?.transitionIds ?? []"
+            [activeLambdaTransitionIds]="currentStep?.lambdaTransitionIds ?? []"
+          />
+        </div>
 
-          @if (simulationMode === 'step') {
-            <div class="playback-controls">
-              <button type="button" (click)="restartSimulation()" [disabled]="!canGoBack">
-                Reiniciar
-              </button>
-              <button type="button" (click)="previousStep()" [disabled]="!canGoBack">
-                ← Anterior
-              </button>
-              <button
-                type="button"
-                class="next-button"
-                (click)="nextStep()"
-                [disabled]="!canAdvance"
-              >
-                Siguiente →
-              </button>
+        <div class="execution-sidebar">
+          @if (trace; as simulation) {
+            <article class="current-card">
+              <div class="current-card-heading">
+                <div>
+                  <p class="current-label">Configuración visible en el dibujo</p>
+                  <strong>Paso {{ visibleStepIndex }} de {{ simulation.steps.length - 1 }}</strong>
+                </div>
+              </div>
+
+              <div class="macrostate-display">
+                <span
+                  >Estado{{ simulation.automatonType === 'AFND' ? 's' : '' }} activo{{
+                    simulation.automatonType === 'AFND' ? 's' : ''
+                  }}</span
+                >
+                <strong>{{ formatStates(currentStep?.afterStates ?? []) }}</strong>
+              </div>
+            </article>
+
+            <article class="history-card">
+              <div class="history-heading">
+                <h3>Historial de configuraciones</h3>
+                <span>{{ visibleSteps.length }} / {{ simulation.steps.length }}</span>
+              </div>
+              <ol class="step-list">
+                @for (step of visibleSteps; track step.stepNumber) {
+                  <li [class.current-step]="step.stepNumber === visibleStepIndex">
+                    <span class="step-index">{{ step.stepNumber }}</span>
+                    <div>
+                      <strong>{{ stepDescription(step) }}</strong>
+                      <p>
+                        {{ formatStates(step.beforeStates) }}
+                        <span aria-hidden="true">→</span>
+                        {{ formatStates(step.afterStates) }}
+                      </p>
+                      @if (step.symbol !== null && simulation.automatonType === 'AFND') {
+                        <small>
+                          Movimiento directo: {{ formatStates(step.directStates) }} · Clausura λ:
+                          {{ formatStates(step.afterStates) }}
+                        </small>
+                      }
+                    </div>
+                  </li>
+                }
+              </ol>
+            </article>
+          } @else {
+            <div class="simulation-empty">
+              <span aria-hidden="true">→</span>
+              <p>El diagrama mostrará en naranja cada estado y transición recorridos.</p>
             </div>
           }
-        </article>
-
-        <article class="history-card">
-          <div class="history-heading">
-            <h3>Historial de configuraciones</h3>
-            <span>{{ visibleSteps.length }} / {{ simulation.steps.length }}</span>
-          </div>
-          <ol class="step-list">
-            @for (step of visibleSteps; track step.stepNumber) {
-              <li [class.current-step]="step.stepNumber === visibleStepIndex">
-                <span class="step-index">{{ step.stepNumber }}</span>
-                <div>
-                  <strong>{{ stepDescription(step) }}</strong>
-                  <p>
-                    {{ formatStates(step.beforeStates) }}
-                    <span aria-hidden="true">→</span>
-                    {{ formatStates(step.afterStates) }}
-                  </p>
-                  @if (step.symbol !== null && simulation.automatonType === 'AFND') {
-                    <small>
-                      Movimiento directo: {{ formatStates(step.directStates) }} · Clausura λ:
-                      {{ formatStates(step.afterStates) }}
-                    </small>
-                  }
-                </div>
-              </li>
-            }
-          </ol>
-        </article>
+        </div>
       </div>
     } @else {
       <div class="simulation-empty">
-        <span aria-hidden="true">→</span>
-        <p>Introduce una cadena y elige el modo de simulación.</p>
+        <p>Construye primero un autómata válido.</p>
       </div>
     }
   </section>

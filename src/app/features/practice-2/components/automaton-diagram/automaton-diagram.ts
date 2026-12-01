@@ -1,4 +1,13 @@
-import { Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Input,
+  OnChanges,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import type { NormalizedAutomatonDefinition, StateId } from '../../core/models';
 import { formatSymbolLiteral } from '../../core/symbol-literal';
 
@@ -38,11 +47,13 @@ const Y_MARGIN = 66;
 @Component({
   selector: 'app-automaton-diagram',
   imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './automaton-diagram.css',
   templateUrl: './automaton-diagram.html',
 })
-export class AutomatonDiagram implements OnChanges {
+export class AutomatonDiagram implements OnChanges, AfterViewInit {
   @ViewChild('diagramSvg') private diagramSvg?: ElementRef<SVGSVGElement>;
+  @ViewChild('canvasFrame') private canvasFrame?: ElementRef<HTMLElement>;
 
   @Input({ required: true }) definition!: NormalizedAutomatonDefinition;
   @Input() activeStates: readonly StateId[] = [];
@@ -54,6 +65,7 @@ export class AutomatonDiagram implements OnChanges {
   positions: Readonly<Record<StateId, DiagramPoint>> = {};
   private dragState: DragState | undefined;
   private layoutStorageKey = '';
+  private centeringFrame: number | undefined;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['definition'] !== undefined && this.definition !== undefined) {
@@ -61,6 +73,13 @@ export class AutomatonDiagram implements OnChanges {
       this.layoutStorageKey = `amc-automaton-layout:${this.hashDefinition()}`;
       this.positions = this.loadStoredPositions() ?? this.createAutomaticPositions();
     }
+    if (changes['definition'] !== undefined || changes['activeStates'] !== undefined) {
+      this.scheduleActiveStateCentering();
+    }
+  }
+
+  ngAfterViewInit(): void {
+    this.scheduleActiveStateCentering();
   }
 
   positionOf(state: StateId): DiagramPoint {
@@ -248,6 +267,27 @@ export class AutomatonDiagram implements OnChanges {
     link.download = `automata-${this.definition.type.toLowerCase()}.svg`;
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  private scheduleActiveStateCentering(): void {
+    if (this.centeringFrame !== undefined) cancelAnimationFrame(this.centeringFrame);
+    this.centeringFrame = requestAnimationFrame(() => {
+      this.centeringFrame = undefined;
+      const frame = this.canvasFrame?.nativeElement;
+      const svg = this.diagramSvg?.nativeElement;
+      if (frame === undefined || svg === undefined || this.activeStates.length === 0) return;
+
+      const activePositions = this.activeStates.map((state) => this.positionOf(state));
+      const centerX =
+        activePositions.reduce((sum, position) => sum + position.x, 0) / activePositions.length;
+      const renderedX = (centerX / VIEW_WIDTH) * svg.clientWidth;
+      const targetLeft = renderedX - frame.clientWidth / 2;
+      if (typeof frame.scrollTo === 'function') {
+        frame.scrollTo({ left: targetLeft, behavior: 'auto' });
+      } else {
+        frame.scrollLeft = targetLeft;
+      }
+    });
   }
 
   private buildEdges(): readonly DiagramEdge[] {

@@ -4,10 +4,11 @@
 
 .diagram-shell {
   overflow: hidden;
+  contain: layout paint;
   border: 1px solid var(--border, rgb(23 25 35 / 11%));
   border-radius: 1.7rem;
-  background: rgb(255 255 255 / 90%);
-  box-shadow: var(--shadow, 0 1.2rem 3.5rem rgb(23 25 35 / 7%));
+  background: white;
+  box-shadow: var(--shadow, 0 0.9rem 2.4rem rgb(23 25 35 / 6%));
 }
 
 .diagram-toolbar {
@@ -62,14 +63,11 @@
 
 .canvas-frame {
   overflow: auto;
-  background:
+  background-color: #fafafe;
+  background-image:
     linear-gradient(rgb(98 70 223 / 4%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(98 70 223 / 4%) 1px, transparent 1px),
-    radial-gradient(circle at center, white, #f8f8fc);
-  background-size:
-    2rem 2rem,
-    2rem 2rem,
-    auto;
+    linear-gradient(90deg, rgb(98 70 223 / 4%) 1px, transparent 1px);
+  background-size: 2rem 2rem;
 }
 
 svg {
@@ -88,15 +86,14 @@ svg {
   stroke-linecap: round;
   stroke-width: 2.2;
   transition:
-    stroke 150ms ease,
-    stroke-width 150ms ease,
-    filter 150ms ease;
+    stroke 120ms ease,
+    stroke-width 120ms ease;
 }
 
 .transition-edge-active {
   stroke: #e87500;
   stroke-width: 4.5;
-  filter: drop-shadow(0 0 0.3rem rgb(232 117 0 / 38%));
+  animation: activate-edge 240ms ease-out;
 }
 
 #automaton-arrow path {
@@ -147,10 +144,9 @@ svg {
   stroke: #333847;
   stroke-width: 2.5;
   transition:
-    fill 150ms ease,
-    stroke 150ms ease,
-    stroke-width 150ms ease,
-    filter 150ms ease;
+    fill 120ms ease,
+    stroke 120ms ease,
+    stroke-width 120ms ease;
 }
 
 .final-circle {
@@ -172,7 +168,7 @@ svg {
   fill: #fff0df;
   stroke: #e87500;
   stroke-width: 4;
-  filter: drop-shadow(0 0 0.45rem rgb(232 117 0 / 28%));
+  animation: activate-state 240ms ease-out;
 }
 
 .state-node-active .final-circle {
@@ -226,6 +222,19 @@ svg {
   background: #fff0df;
 }
 
+@keyframes activate-edge {
+  from {
+    stroke-width: 7;
+  }
+}
+
+@keyframes activate-state {
+  from {
+    fill: #ffd59f;
+    stroke-width: 7;
+  }
+}
+
 @media (max-width: 42rem) {
   .diagram-toolbar {
     align-items: stretch;
@@ -251,5 +260,6 @@ svg {
   .state-circle,
   .final-circle {
     transition: none;
+    animation: none;
   }
 }

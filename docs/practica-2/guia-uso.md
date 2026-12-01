@@ -30,7 +30,9 @@ Si la definición es incorrecta, se muestra un diagnóstico y se conserva el úl
 
 ## 2. Interpretar el diagrama
 
-La parte superior muestra:
+El diagrama se encuentra dentro del escenario de simulación, inmediatamente debajo del campo de entrada y de sus botones. De esta forma, los controles de reproducción y el autómata permanecen juntos. En escritorio el escenario visual se mantiene visible mientras se consulta el historial; en pantallas pequeñas el lienzo centra automáticamente los estados activos y permite desplazamiento horizontal.
+
+El dibujo muestra:
 
 - círculo: estado ordinario;
 - doble círculo: estado final;
@@ -84,10 +86,12 @@ La cadena se acepta si la configuración final contiene al menos un estado final
 
 ## 6. Simular paso a paso
 
-**Iniciar paso a paso** muestra la configuración inicial:
+**Iniciar paso a paso** desplaza la vista hasta el escenario visual y muestra la configuración inicial:
 
 - estado inicial en un AFD;
 - clausura lambda inicial en un AFND.
+
+Sobre el propio dibujo aparecen el símbolo consumido, el número de paso, el resultado provisional y los controles. Los estados y arcos naranjas cambian al avanzar, por lo que toda la ejecución puede seguirse sin abandonar el autómata.
 
 Los controles permiten:
 
