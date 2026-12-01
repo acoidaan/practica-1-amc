@@ -1,20 +1,21 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "entryPoints": ["src/app/core"],
+  "entryPoints": ["src/app/core", "src/app/features/practice-2/core"],
   "entryPointStrategy": "expand",
   "exclude": ["**/*.spec.ts"],
   "tsconfig": "tsconfig.app.json",
   "basePath": ".",
   "disableGit": true,
-  "sourceLinkTemplate": "https://github.com/acoidaan/practica-1-amc/blob/main/src/app/core/{path}#L{line}",
+  "sourceLinkTemplate": "https://github.com/acoidaan/practica-1-amc/blob/main/{path}#L{line}",
   "sourceLinkExternal": true,
   "favicon": "public/favicon.svg",
   "out": "docs/public/api",
-  "name": "Práctica 1 AMC · API TypeScript",
+  "name": "Prácticas AMC · API TypeScript",
   "readme": "none",
   "categorizeByGroup": true,
   "navigationLinks": {
-    "Memoria": "/documentacion/memoria.html",
-    "Aplicación": "/"
+    "Documentación": "/documentacion/",
+    "Práctica 1": "/practica-1",
+    "Práctica 2": "/practica-2"
   }
 }

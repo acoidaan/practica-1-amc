@@ -3,6 +3,7 @@
 # Compiled output
 /dist
 /public/documentacion
+/public/automata
 /docs/public/api
 /tmp
 /out-tsc

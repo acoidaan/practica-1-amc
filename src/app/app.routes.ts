@@ -13,17 +13,13 @@ export const routes: Routes = [
     path: 'practica-1',
     title: 'Práctica 1 · Par de puntos más cercano',
     loadComponent: () =>
-      import('./features/practice-1/practice-one-page').then(
-        (module) => module.PracticeOnePage,
-      ),
+      import('./features/practice-1/practice-one-page').then((module) => module.PracticeOnePage),
   },
   {
     path: 'practica-2',
     title: 'Práctica 2 · Simulador de autómatas',
     loadComponent: () =>
-      import('./features/practice-2/practice-two-page').then(
-        (module) => module.PracticeTwoPage,
-      ),
+      import('./features/practice-2/practice-two-page').then((module) => module.PracticeTwoPage),
   },
   { path: '**', redirectTo: '' },
 ];

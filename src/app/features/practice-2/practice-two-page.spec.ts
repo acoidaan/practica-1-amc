@@ -76,6 +76,26 @@ describe('PracticeTwoPage', () => {
     expect(page.isSourceDirty).toBe(true);
   });
 
+  it('loads valid and invalid cases from the downloadable corpus', () => {
+    const fixture = TestBed.createComponent(PracticeTwoPage);
+    const page = fixture.componentInstance;
+    const escaped = page.corpus.find(({ id }) => id === 'afnd-simbolos-escapados');
+    const invalid = page.corpus.find(({ id }) => id === 'invalido-estado-desconocido');
+
+    expect(escaped).toBeDefined();
+    expect(invalid).toBeDefined();
+
+    page.loadCorpusExample(escaped!);
+    expect(page.automaton?.recognize(page.inputText)).toBe(true);
+    expect(page.sourceName).toBe('AFND con símbolos escapados');
+
+    const previousAutomaton = page.automaton;
+    page.loadCorpusExample(invalid!);
+    expect(page.parseError).toContain('destino no declarado q2');
+    expect(page.automaton).toBe(previousAutomaton);
+    expect(page.corpusDownloadUrl(invalid!)).toBe('/automata/invalido-estado-desconocido.txt');
+  });
+
   it('loads and builds a selected text file', async () => {
     const fixture = TestBed.createComponent(PracticeTwoPage);
     const page = fixture.componentInstance;

@@ -14,7 +14,10 @@ interface SourceLine {
 
 /** Syntax or semantic error annotated with its source line whenever possible. */
 export class AutomatonParseError extends Error {
-  constructor(message: string, readonly lineNumber?: number) {
+  constructor(
+    message: string,
+    readonly lineNumber?: number,
+  ) {
     super(lineNumber === undefined ? message : `Línea ${lineNumber}: ${message}`);
     this.name = 'AutomatonParseError';
   }
@@ -81,13 +84,19 @@ export function parseAutomaton(source: string): AutomatonDefinition {
   let cursor = 0;
   const rawType = parseHeader(lines[cursor++], 'TIPO');
   if (rawType !== 'AFD' && rawType !== 'AFND') {
-    throw new AutomatonParseError(`El tipo debe ser AFD o AFND, no ${rawType || '(vacío)'}.`, lines[0]?.number);
+    throw new AutomatonParseError(
+      `El tipo debe ser AFD o AFND, no ${rawType || '(vacío)'}.`,
+      lines[0]?.number,
+    );
   }
   const type: AutomatonType = rawType;
   const states = parseStateList(parseHeader(lines[cursor++], 'ESTADOS'));
   const initialValues = parseStateList(parseHeader(lines[cursor++], 'INICIAL'));
   if (initialValues.length !== 1) {
-    throw new AutomatonParseError('INICIAL debe contener exactamente un estado.', lines[cursor - 1]?.number);
+    throw new AutomatonParseError(
+      'INICIAL debe contener exactamente un estado.',
+      lines[cursor - 1]?.number,
+    );
   }
   const finalStates = parseStateList(parseHeader(lines[cursor++], 'FINALES'));
 

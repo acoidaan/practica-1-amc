@@ -7,7 +7,7 @@
     <div class="nav-links">
       <a routerLink="/">Portal AMC</a>
       <a routerLink="/practica-1">Práctica 1</a>
-      <a href="/documentacion/">Documentación</a>
+      <a href="/documentacion/practica-2/memoria.html">Documentación</a>
     </div>
   </nav>
 </header>
@@ -17,8 +17,8 @@
     <p class="eyebrow">Práctica 2 · AFD y AFND</p>
     <h1 id="practice-two-title">Construye. Simula. Comprueba.</h1>
     <p>
-      Introduce el autómata manualmente o desde un fichero, analiza una cadena completa y recorre
-      su ejecución configuración a configuración.
+      Introduce el autómata manualmente o desde un fichero, analiza una cadena completa y recorre su
+      ejecución configuración a configuración.
     </p>
   </section>
 
@@ -57,12 +57,46 @@
 
       <div class="source-actions">
         <button type="button" class="quiet-button" (click)="loadExample('AFD')">Ejemplo AFD</button>
-        <button type="button" class="quiet-button" (click)="loadExample('AFND')">Ejemplo AFND</button>
+        <button type="button" class="quiet-button" (click)="loadExample('AFND')">
+          Ejemplo AFND
+        </button>
         <label class="file-button">
           Cargar fichero
           <input type="file" accept=".txt,text/plain" (change)="onFileSelected($event)" />
         </label>
       </div>
+
+      <details class="corpus-panel">
+        <summary>Corpus de pruebas completo</summary>
+        <p>
+          Incluye casos válidos, ciclos lambda, símbolos escapados y ficheros deliberadamente
+          incorrectos para comprobar los diagnósticos.
+        </p>
+        <div class="corpus-list">
+          @for (example of corpus; track example.id) {
+            <div
+              class="corpus-item"
+              [class.corpus-item-invalid]="example.expectation === 'invalid'"
+            >
+              <button type="button" (click)="loadCorpusExample(example)">
+                <strong>{{ example.title }}</strong>
+                <span>{{ example.description }}</span>
+              </button>
+              <a
+                [href]="corpusDownloadUrl(example)"
+                [attr.download]="example.filename"
+                [attr.aria-label]="'Descargar ' + example.title"
+                title="Descargar fichero"
+              >
+                ↓
+              </a>
+            </div>
+          }
+        </div>
+        <a class="corpus-index-link" href="/automata/README.txt" download>
+          Descargar índice del corpus
+        </a>
+      </details>
 
       <label class="field-label" for="automaton-source">Especificación</label>
       <textarea
@@ -154,7 +188,9 @@
                   @for (transition of process.definition.transitions; track transition.id) {
                     <tr [class.active-transition]="isSymbolTransitionActive(transition.id)">
                       <td>{{ transition.from }}</td>
-                      <td><code>{{ formatSymbol(transition.symbol) }}</code></td>
+                      <td>
+                        <code>{{ formatSymbol(transition.symbol) }}</code>
+                      </td>
                       <td>{{ formatStates(transition.to) }}</td>
                     </tr>
                   }
@@ -245,9 +281,7 @@
               <p class="current-label">
                 {{ simulationMode === 'full' ? 'Resultado completo' : 'Configuración actual' }}
               </p>
-              <strong>
-                Paso {{ visibleStepIndex }} de {{ simulation.steps.length - 1 }}
-              </strong>
+              <strong> Paso {{ visibleStepIndex }} de {{ simulation.steps.length - 1 }} </strong>
             </div>
             @if (isSimulationComplete) {
               <span
@@ -275,7 +309,12 @@
               <button type="button" (click)="previousStep()" [disabled]="!canGoBack">
                 ← Anterior
               </button>
-              <button type="button" class="next-button" (click)="nextStep()" [disabled]="!canAdvance">
+              <button
+                type="button"
+                class="next-button"
+                (click)="nextStep()"
+                [disabled]="!canAdvance"
+              >
                 Siguiente →
               </button>
             </div>

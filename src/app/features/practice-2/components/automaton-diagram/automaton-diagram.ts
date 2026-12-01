@@ -1,8 +1,5 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
-import type {
-  NormalizedAutomatonDefinition,
-  StateId,
-} from '../../core/models';
+import { Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import type { NormalizedAutomatonDefinition, StateId } from '../../core/models';
 import { formatSymbolLiteral } from '../../core/symbol-literal';
 
 interface DiagramPoint {
@@ -45,6 +42,8 @@ const Y_MARGIN = 66;
   templateUrl: './automaton-diagram.html',
 })
 export class AutomatonDiagram implements OnChanges {
+  @ViewChild('diagramSvg') private diagramSvg?: ElementRef<SVGSVGElement>;
+
   @Input({ required: true }) definition!: NormalizedAutomatonDefinition;
   @Input() activeStates: readonly StateId[] = [];
   @Input() activeTransitionIds: readonly string[] = [];
@@ -207,6 +206,48 @@ export class AutomatonDiagram implements OnChanges {
     } catch {
       // Storage is optional; the in-memory layout still works.
     }
+  }
+
+  downloadSvg(): void {
+    const source = this.diagramSvg?.nativeElement;
+    if (source === undefined) return;
+
+    const clone = source.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', String(VIEW_WIDTH));
+    clone.setAttribute('height', String(VIEW_HEIGHT));
+    clone.querySelectorAll('[tabindex]').forEach((element) => element.removeAttribute('tabindex'));
+
+    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    style.textContent = `
+      .export-background { fill: #f8f8fc; }
+      .transition-edge, .initial-arrow { fill: none; stroke: #8a8f9d; stroke-linecap: round; stroke-width: 2.2; }
+      .transition-edge-active { stroke: #e87500; stroke-width: 4.5; }
+      #automaton-arrow path { fill: #8a8f9d; }
+      #automaton-arrow-active path { fill: #e87500; }
+      .transition-label, .initial-label { fill: #4a4f5d; font-family: monospace; font-size: 13px; font-weight: 700; paint-order: stroke; stroke: white; stroke-width: 8px; text-anchor: middle; }
+      .transition-label-active { fill: #b14f00; font-weight: 900; }
+      .initial-label { fill: #667085; font-family: sans-serif; font-size: 11px; stroke-width: 6px; }
+      .state-circle, .final-circle { fill: white; stroke: #333847; stroke-width: 2.5; }
+      .final-circle { fill: none; stroke-width: 1.8; }
+      .state-node-active .state-circle { fill: #fff0df; stroke: #e87500; stroke-width: 4; }
+      .state-node-active .final-circle { stroke: #e87500; stroke-width: 2.5; }
+      .state-label { fill: #171923; font-family: monospace; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+    `;
+    const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    background.setAttribute('class', 'export-background');
+    background.setAttribute('width', String(VIEW_WIDTH));
+    background.setAttribute('height', String(VIEW_HEIGHT));
+    clone.insertBefore(background, clone.firstChild);
+    clone.insertBefore(style, clone.firstChild);
+
+    const contents = `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(clone)}`;
+    const url = URL.createObjectURL(new Blob([contents], { type: 'image/svg+xml;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `automata-${this.definition.type.toLowerCase()}.svg`;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   private buildEdges(): readonly DiagramEdge[] {

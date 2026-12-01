@@ -69,21 +69,29 @@ export function validateAutomatonDefinition(definition: AutomatonDefinition): re
       issues.push(`La transición desde ${transition.from} debe consumir exactamente un símbolo.`);
     }
     if (transition.to.length === 0) {
-      issues.push(`La transición desde ${transition.from} con ${JSON.stringify(transition.symbol)} no tiene destino.`);
+      issues.push(
+        `La transición desde ${transition.from} con ${JSON.stringify(transition.symbol)} no tiene destino.`,
+      );
     }
     for (const destination of transition.to) {
       if (!knownStates.has(destination)) {
-        issues.push(`La transición desde ${transition.from} usa el destino no declarado ${destination}.`);
+        issues.push(
+          `La transición desde ${transition.from} usa el destino no declarado ${destination}.`,
+        );
       }
     }
 
     if (definition.type === 'AFD') {
       if (transition.to.length !== 1) {
-        issues.push(`Un AFD necesita exactamente un destino desde ${transition.from} con ${JSON.stringify(transition.symbol)}.`);
+        issues.push(
+          `Un AFD necesita exactamente un destino desde ${transition.from} con ${JSON.stringify(transition.symbol)}.`,
+        );
       }
       const key = `${transition.from}\u0000${transition.symbol}`;
       if (deterministicKeys.has(key)) {
-        issues.push(`El AFD declara más de una transición desde ${transition.from} con ${JSON.stringify(transition.symbol)}.`);
+        issues.push(
+          `El AFD declara más de una transición desde ${transition.from} con ${JSON.stringify(transition.symbol)}.`,
+        );
       }
       deterministicKeys.add(key);
     }
@@ -102,7 +110,9 @@ export function validateAutomatonDefinition(definition: AutomatonDefinition): re
     }
     for (const destination of transition.to) {
       if (!knownStates.has(destination)) {
-        issues.push(`La transición lambda desde ${transition.from} usa el destino no declarado ${destination}.`);
+        issues.push(
+          `La transición lambda desde ${transition.from} usa el destino no declarado ${destination}.`,
+        );
       }
     }
   }
@@ -110,9 +120,14 @@ export function validateAutomatonDefinition(definition: AutomatonDefinition): re
   return issues;
 }
 
-function uniqueKnownStates(values: readonly StateId[], stateOrder: ReadonlyMap<StateId, number>): StateId[] {
+function uniqueKnownStates(
+  values: readonly StateId[],
+  stateOrder: ReadonlyMap<StateId, number>,
+): StateId[] {
   return [...new Set(values)].sort(
-    (left, right) => (stateOrder.get(left) ?? Number.MAX_SAFE_INTEGER) - (stateOrder.get(right) ?? Number.MAX_SAFE_INTEGER),
+    (left, right) =>
+      (stateOrder.get(left) ?? Number.MAX_SAFE_INTEGER) -
+      (stateOrder.get(right) ?? Number.MAX_SAFE_INTEGER),
   );
 }
 

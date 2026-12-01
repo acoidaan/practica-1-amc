@@ -4,7 +4,10 @@
       <strong>Diagrama interactivo</strong>
       <span>Arrastra los estados para reorganizarlos.</span>
     </div>
-    <button type="button" (click)="resetLayout()">Reordenar automáticamente</button>
+    <div class="diagram-actions">
+      <button type="button" (click)="downloadSvg()">Descargar SVG</button>
+      <button type="button" (click)="resetLayout()">Reordenar automáticamente</button>
+    </div>
   </div>
 
   <div class="canvas-frame">
@@ -42,7 +45,11 @@
         </marker>
       </defs>
 
-      <path class="initial-arrow" [attr.d]="initialArrowPath()" marker-end="url(#automaton-arrow)"></path>
+      <path
+        class="initial-arrow"
+        [attr.d]="initialArrowPath()"
+        marker-end="url(#automaton-arrow)"
+      ></path>
       <text
         class="initial-label"
         [attr.x]="positionOf(definition.initialState).x - 71"
@@ -58,9 +65,7 @@
             [class.transition-edge-active]="isEdgeActive(edge)"
             [attr.d]="edgePath(edge)"
             [attr.marker-end]="
-              isEdgeActive(edge)
-                ? 'url(#automaton-arrow-active)'
-                : 'url(#automaton-arrow)'
+              isEdgeActive(edge) ? 'url(#automaton-arrow-active)' : 'url(#automaton-arrow)'
             "
           ></path>
           <text

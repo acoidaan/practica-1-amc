@@ -47,6 +47,26 @@ describe('AutomatonDiagram', () => {
     expect(host.querySelectorAll('.transition-edge-active')).toHaveLength(2);
   });
 
+  it('exports the current diagram as a standalone SVG', () => {
+    const fixture = TestBed.createComponent(AutomatonDiagram);
+    fixture.componentRef.setInput('definition', definition);
+    fixture.detectChanges();
+    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:diagram');
+    const revokeObjectUrl = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+
+    fixture.componentInstance.downloadSvg();
+
+    expect(createObjectUrl).toHaveBeenCalledOnce();
+    const blob = createObjectUrl.mock.calls[0][0];
+    expect(blob).toBeInstanceOf(Blob);
+    expect((blob as Blob).type).toBe('image/svg+xml;charset=utf-8');
+    expect(click).toHaveBeenCalledOnce();
+    expect(revokeObjectUrl).toHaveBeenCalledWith('blob:diagram');
+  });
+
   it('creates distinct automatic positions and can reset a moved layout', () => {
     const fixture = TestBed.createComponent(AutomatonDiagram);
     fixture.componentRef.setInput('definition', definition);
@@ -55,10 +75,7 @@ describe('AutomatonDiagram', () => {
 
     expect(new Set(Object.values(component.positions).map(({ x, y }) => `${x},${y}`)).size).toBe(3);
     const original = component.positionOf('q0');
-    component.onStateKeydown(
-      new KeyboardEvent('keydown', { key: 'ArrowRight' }),
-      'q0',
-    );
+    component.onStateKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }), 'q0');
     expect(component.positionOf('q0').x).toBe(original.x + 12);
 
     component.resetLayout();

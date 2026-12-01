@@ -118,9 +118,7 @@ it('unions all AFND destinations and rejects after reaching the empty macro-stat
 });
 
 it('serializes normalized AFD and AFND definitions in the official format', () => {
-  expect(new DeterministicFiniteAutomaton(afdDefinition).toString()).toContain(
-    "start 'a' middle",
-  );
+  expect(new DeterministicFiniteAutomaton(afdDefinition).toString()).toContain("start 'a' middle");
 
   const afnd = new NondeterministicFiniteAutomaton({
     type: 'AFND',

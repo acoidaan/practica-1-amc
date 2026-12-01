@@ -89,10 +89,7 @@ abstract class BaseFiniteAutomaton implements AutomatonProcess {
 
 /** Deterministic finite automaton with an implicit dead state represented by the empty set. */
 export class DeterministicFiniteAutomaton extends BaseFiniteAutomaton {
-  private readonly transitionIndex = new Map<
-    StateId,
-    Map<InputSymbol, SymbolTransition>
-  >();
+  private readonly transitionIndex = new Map<StateId, Map<InputSymbol, SymbolTransition>>();
 
   constructor(definition: AutomatonDefinition) {
     super(definition);
@@ -123,7 +120,9 @@ export class DeterministicFiniteAutomaton extends BaseFiniteAutomaton {
     for (const [inputIndex, symbol] of [...input].entries()) {
       const beforeStates = currentState === undefined ? [] : [currentState];
       const transition: SymbolTransition | undefined =
-        currentState === undefined ? undefined : this.transitionIndex.get(currentState)?.get(symbol);
+        currentState === undefined
+          ? undefined
+          : this.transitionIndex.get(currentState)?.get(symbol);
       currentState = transition?.to[0];
       const afterStates = currentState === undefined ? [] : [currentState];
 
@@ -150,10 +149,7 @@ interface LambdaClosureResult {
 
 /** Non-deterministic finite automaton simulated through macro-states and lambda closures. */
 export class NondeterministicFiniteAutomaton extends BaseFiniteAutomaton {
-  private readonly transitionIndex = new Map<
-    StateId,
-    Map<InputSymbol, SymbolTransition>
-  >();
+  private readonly transitionIndex = new Map<StateId, Map<InputSymbol, SymbolTransition>>();
   private readonly lambdaIndex = new Map<StateId, LambdaTransition>();
 
   constructor(definition: AutomatonDefinition) {

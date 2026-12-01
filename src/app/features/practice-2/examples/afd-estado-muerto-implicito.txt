@@ -1,0 +1,8 @@
+TIPO: AFD
+ESTADOS: inicio uno final
+INICIAL: inicio
+FINALES: final
+TRANSICIONES:
+inicio 'a' uno
+uno 'b' final
+FIN

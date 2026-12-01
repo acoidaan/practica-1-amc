@@ -2,9 +2,9 @@ import { defineConfig } from 'vitepress';
 
 export default defineConfig({
   lang: 'es-ES',
-  title: 'Práctica 1 · Par de puntos más cercano',
+  title: 'Prácticas AMC',
   description:
-    'Memoria técnica y experimental de la Práctica 1 de Algorítmica y Modelos de Computación.',
+    'Memoria, guías de uso y referencia técnica de las prácticas de Algorítmica y Modelos de Computación.',
   base: '/documentacion/',
   outDir: '../public/documentacion',
   lastUpdated: true,
@@ -22,15 +22,32 @@ export default defineConfig({
     ['meta', { name: 'color-scheme', content: 'light dark' }],
   ],
   themeConfig: {
-    siteTitle: 'AMC · Práctica 1',
+    siteTitle: 'AMC · Prácticas',
     nav: [
       {
-        text: '← Volver a la aplicación',
+        text: '← Abrir el portal',
         link: 'https://practica-1-amc.vercel.app/',
         target: '_self',
       },
-      { text: 'Memoria', link: '/memoria' },
-      { text: 'Guía de uso', link: '/guia-uso' },
+      {
+        text: 'Práctica 1',
+        items: [
+          { text: 'Aplicación', link: 'https://practica-1-amc.vercel.app/practica-1' },
+          { text: 'Memoria', link: '/memoria' },
+          { text: 'Guía de uso', link: '/guia-uso' },
+        ],
+      },
+      {
+        text: 'Práctica 2',
+        items: [
+          { text: 'Simulador', link: 'https://practica-1-amc.vercel.app/practica-2' },
+          { text: 'Memoria técnica', link: '/practica-2/memoria' },
+          { text: 'Guía de uso', link: '/practica-2/guia-uso' },
+          { text: 'Formato de ficheros', link: '/practica-2/formato' },
+          { text: 'Corpus de pruebas', link: '/practica-2/corpus' },
+          { text: 'Descargar memoria PDF', link: '/downloads/memoria-practica-2-amc.pdf' },
+        ],
+      },
       {
         text: 'API TypeScript',
         link: 'https://practica-1-amc.vercel.app/documentacion/api/',
@@ -40,18 +57,37 @@ export default defineConfig({
       {
         icon: 'github',
         link: 'https://github.com/acoidaan/practica-1-amc',
-        ariaLabel: 'Repositorio de la práctica en GitHub',
+        ariaLabel: 'Repositorio de las prácticas en GitHub',
       },
     ],
     sidebar: [
       {
-        text: 'Documentación',
+        text: 'Portal',
+        items: [{ text: 'Inicio', link: '/' }],
+      },
+      {
+        text: 'Práctica 1 · Par más cercano',
+        collapsed: true,
         items: [
-          { text: 'Inicio', link: '/' },
           { text: 'Memoria académica', link: '/memoria' },
           { text: 'Guía de uso', link: '/guia-uso' },
+        ],
+      },
+      {
+        text: 'Práctica 2 · AFD y AFND',
+        items: [
+          { text: 'Memoria técnica', link: '/practica-2/memoria' },
+          { text: 'Guía de uso', link: '/practica-2/guia-uso' },
+          { text: 'Formato de ficheros', link: '/practica-2/formato' },
+          { text: 'Corpus de pruebas', link: '/practica-2/corpus' },
+          { text: 'Memoria PDF', link: '/downloads/memoria-practica-2-amc.pdf' },
+        ],
+      },
+      {
+        text: 'Referencia',
+        items: [
           {
-            text: 'Referencia TypeDoc',
+            text: 'API TypeScript',
             link: 'https://practica-1-amc.vercel.app/documentacion/api/',
           },
         ],

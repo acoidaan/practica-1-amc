@@ -19,13 +19,20 @@
   border-bottom: 1px solid var(--border, rgb(23 25 35 / 11%));
 }
 
-.diagram-toolbar > div {
+.diagram-toolbar > div:first-child {
   display: grid;
   gap: 0.2rem;
 }
 
 .diagram-toolbar strong {
   font-size: 0.9rem;
+}
+
+.diagram-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem;
 }
 
 .diagram-toolbar span {
@@ -54,12 +61,15 @@
 }
 
 .canvas-frame {
-  overflow: hidden;
+  overflow: auto;
   background:
     linear-gradient(rgb(98 70 223 / 4%) 1px, transparent 1px),
     linear-gradient(90deg, rgb(98 70 223 / 4%) 1px, transparent 1px),
     radial-gradient(circle at center, white, #f8f8fc);
-  background-size: 2rem 2rem, 2rem 2rem, auto;
+  background-size:
+    2rem 2rem,
+    2rem 2rem,
+    auto;
 }
 
 svg {
@@ -206,7 +216,9 @@ svg {
 }
 
 .diagram-legend .legend-final {
-  box-shadow: inset 0 0 0 2px white, inset 0 0 0 3px #333847;
+  box-shadow:
+    inset 0 0 0 2px white,
+    inset 0 0 0 3px #333847;
 }
 
 .diagram-legend .legend-active {
@@ -220,8 +232,17 @@ svg {
     flex-direction: column;
   }
 
+  .diagram-actions {
+    justify-content: stretch;
+  }
+
+  .diagram-actions button {
+    flex: 1 1 auto;
+  }
+
   svg {
-    min-height: 25rem;
+    width: 620px;
+    min-height: 27rem;
   }
 }
 

@@ -22,7 +22,9 @@ export class SymbolLiteralError extends Error {
 /** Decodes a Java-style quoted character literal such as `'a'`, `' '` or `'\\n'`. */
 export function parseSymbolLiteral(literal: string): string {
   if (literal.length < 2 || !literal.startsWith("'") || !literal.endsWith("'")) {
-    throw new SymbolLiteralError(`El símbolo ${JSON.stringify(literal)} debe ir entre comillas simples.`);
+    throw new SymbolLiteralError(
+      `El símbolo ${JSON.stringify(literal)} debe ir entre comillas simples.`,
+    );
   }
 
   const body = literal.slice(1, -1);
@@ -30,7 +32,9 @@ export function parseSymbolLiteral(literal: string): string {
 
   if (body.startsWith('\\u')) {
     if (!/^\\u[0-9a-fA-F]{4}$/.test(body)) {
-      throw new SymbolLiteralError(`El escape Unicode ${literal} debe tener exactamente cuatro cifras hexadecimales.`);
+      throw new SymbolLiteralError(
+        `El escape Unicode ${literal} debe tener exactamente cuatro cifras hexadecimales.`,
+      );
     }
     decoded = String.fromCharCode(Number.parseInt(body.slice(2), 16));
   } else if (body.startsWith('\\')) {

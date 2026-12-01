@@ -1,0 +1,10 @@
+TIPO: AFND
+ESTADOS: s0 s1 s2 s3
+INICIAL: s0
+FINALES: s3
+TRANSICIONES:
+s0 'a' s0 s1 s2
+s1 'b' s3
+s2 'b' s3
+s3 'b' s3
+FIN

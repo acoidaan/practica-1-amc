@@ -5,6 +5,12 @@ import { downloadTextFile } from '../../browser/download-file';
 import { AutomatonDiagram } from './components/automaton-diagram/automaton-diagram';
 import { createFiniteAutomaton } from './core/automata';
 import { AutomatonParseError, parseAutomaton } from './core/automaton-parser';
+import {
+  AUTOMATON_CORPUS,
+  DEFAULT_AFD_EXAMPLE,
+  DEFAULT_AFND_EXAMPLE,
+  type AutomatonCorpusExample,
+} from './core/example-corpus';
 import type {
   AutomatonProcess,
   InputSymbol,
@@ -13,31 +19,6 @@ import type {
   StateId,
 } from './core/models';
 import { formatSymbolLiteral } from './core/symbol-literal';
-
-const AFD_EXAMPLE = `TIPO: AFD
-ESTADOS: q0 q1 q2 q3
-INICIAL: q0
-FINALES: q2 q3
-TRANSICIONES:
-q0 '0' q1
-q0 '1' q2
-q1 '1' q3
-q2 '0' q1
-FIN`;
-
-const AFND_EXAMPLE = `TIPO: AFND
-ESTADOS: q0 q1 q2 q3
-INICIAL: q0
-FINALES: q2 q3
-TRANSICIONES:
-q0 '0' q1
-q0 '1' q2 q3
-q1 '1' q0 q2 q3
-q2 '0' q1
-TRANSICIONES LAMBDA:
-q0 q1
-q3 q0 q2
-FIN`;
 
 type ExampleType = 'AFD' | 'AFND';
 type SimulationMode = 'full' | 'step';
@@ -50,11 +31,14 @@ type SimulationMode = 'full' | 'step';
   templateUrl: './practice-two-page.html',
 })
 export class PracticeTwoPage {
-  sourceText = AFD_EXAMPLE;
-  sourceName = 'Ejemplo AFD';
+  readonly corpus = AUTOMATON_CORPUS;
+  sourceText = DEFAULT_AFD_EXAMPLE.source;
+  sourceName = DEFAULT_AFD_EXAMPLE.title;
   isSourceDirty = false;
   parseError: string | undefined = undefined;
-  automaton: AutomatonProcess | undefined = createFiniteAutomaton(parseAutomaton(AFD_EXAMPLE));
+  automaton: AutomatonProcess | undefined = createFiniteAutomaton(
+    parseAutomaton(DEFAULT_AFD_EXAMPLE.source),
+  );
 
   inputText = '';
   trace: SimulationTrace | undefined = undefined;
@@ -62,9 +46,7 @@ export class PracticeTwoPage {
   visibleStepIndex = -1;
 
   get alphabet(): readonly InputSymbol[] {
-    return [
-      ...new Set(this.automaton?.definition.transitions.map(({ symbol }) => symbol) ?? []),
-    ];
+    return [...new Set(this.automaton?.definition.transitions.map(({ symbol }) => symbol) ?? [])];
   }
 
   get currentStep(): SimulationStep | undefined {
@@ -77,10 +59,7 @@ export class PracticeTwoPage {
   }
 
   get isSimulationComplete(): boolean {
-    return (
-      this.trace !== undefined &&
-      this.visibleStepIndex === this.trace.steps.length - 1
-    );
+    return this.trace !== undefined && this.visibleStepIndex === this.trace.steps.length - 1;
   }
 
   get canAdvance(): boolean {
@@ -99,9 +78,19 @@ export class PracticeTwoPage {
   }
 
   loadExample(type: ExampleType): void {
-    this.sourceText = type === 'AFD' ? AFD_EXAMPLE : AFND_EXAMPLE;
-    this.sourceName = `Ejemplo ${type}`;
+    this.loadCorpusExample(type === 'AFD' ? DEFAULT_AFD_EXAMPLE : DEFAULT_AFND_EXAMPLE);
+  }
+
+  loadCorpusExample(example: AutomatonCorpusExample): void {
+    this.sourceText = example.source;
+    this.sourceName = example.title;
+    this.inputText = example.sampleInput ?? '';
+    this.isSourceDirty = true;
     this.buildAutomaton();
+  }
+
+  corpusDownloadUrl(example: AutomatonCorpusExample): string {
+    return `/automata/${example.filename}`;
   }
 
   async onFileSelected(event: Event): Promise<void> {

@@ -41,8 +41,10 @@ export interface LambdaTransition extends LambdaTransitionDefinition {
 }
 
 /** Immutable validated definition consumed by both simulators. */
-export interface NormalizedAutomatonDefinition
-  extends Omit<AutomatonDefinition, 'transitions' | 'lambdaTransitions'> {
+export interface NormalizedAutomatonDefinition extends Omit<
+  AutomatonDefinition,
+  'transitions' | 'lambdaTransitions'
+> {
   readonly transitions: readonly SymbolTransition[];
   readonly lambdaTransitions: readonly LambdaTransition[];
 }

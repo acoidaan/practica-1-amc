@@ -1,0 +1,10 @@
+TIPO: AFD
+ESTADOS: par impar
+INICIAL: par
+FINALES: par
+TRANSICIONES:
+par '0' par
+par '1' impar
+impar '0' impar
+impar '1' par
+FIN

@@ -74,17 +74,17 @@ FIN`);
 
 it('rejects unknown types and malformed header order', () => {
   expect(() => parseAutomaton(officialAfd.replace('AFD', 'APD'))).toThrow('debe ser AFD o AFND');
-  expect(() =>
-    parseAutomaton(officialAfd.replace('ESTADOS:', 'INICIAL:')),
-  ).toThrow('Se esperaba ESTADOS:');
+  expect(() => parseAutomaton(officialAfd.replace('ESTADOS:', 'INICIAL:'))).toThrow(
+    'Se esperaba ESTADOS:',
+  );
 });
 
 it('rejects missing or repeated terminal sections', () => {
   expect(() => parseAutomaton(officialAfd.replace(/\nFIN$/, ''))).toThrow('Falta la línea FIN');
   expect(() => parseAutomaton(`${officialAfd}\nq0`)).toThrow('contenido después de FIN');
-  expect(() =>
-    parseAutomaton(officialAfnd.replace(/FIN$/, 'TRANSICIONES LAMBDA:\nFIN')),
-  ).toThrow('está repetido');
+  expect(() => parseAutomaton(officialAfnd.replace(/FIN$/, 'TRANSICIONES LAMBDA:\nFIN'))).toThrow(
+    'está repetido',
+  );
 });
 
 it('rejects malformed symbol transitions with their source line', () => {

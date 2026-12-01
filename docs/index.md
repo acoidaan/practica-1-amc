@@ -1,43 +1,40 @@
 ---
 layout: home
 
-title: Práctica 1 · Par de puntos más cercano
+title: Prácticas AMC
 titleTemplate: false
 
 hero:
-  name: Par de puntos más cercano
-  text: Memoria técnica y experimental
-  tagline: Cuatro estrategias, una implementación verificable y un estudio que conecta complejidad teórica con comportamiento real.
+  name: Laboratorio AMC
+  text: Algoritmos y autómatas finitos
+  tagline: Un único portal para ejecutar, visualizar, comprobar y documentar las prácticas de Algorítmica y Modelos de Computación.
   actions:
     - theme: brand
-      text: Abrir la aplicación
+      text: Abrir el portal
       link: https://practica-1-amc.vercel.app/
       target: _self
     - theme: alt
-      text: Leer la memoria
+      text: Práctica 1
       link: /memoria
     - theme: alt
-      text: Guía de uso
-      link: /guia-uso
+      text: Práctica 2
+      link: /practica-2/memoria
     - theme: alt
       text: API TypeScript
       link: https://practica-1-amc.vercel.app/documentacion/api/
-    - theme: alt
-      text: Descargar PDF
-      link: /downloads/memoria-practica-1-amc.pdf
 
 features:
   - icon: ◫
-    title: Estudio teórico
-    details: Pseudocódigo, correctitud y complejidad razonada de HeapSort y las cuatro estrategias.
-  - icon: ↗
-    title: Evidencia experimental
-    details: Mismos datasets, múltiples repeticiones, tablas, gráfica y análisis de casos general y vertical.
+    title: Práctica 1 · Par más cercano
+    details: Cuatro estrategias, laboratorio SVG, Web Worker, estudio experimental, memoria académica y resultados reproducibles.
+  - icon: ⟶
+    title: Práctica 2 · AFD y AFND
+    details: Parser del formato oficial, validación, macroestados, clausura lambda, simulación paso a paso y diagrama reorganizable.
   - icon: ✓
     title: Implementación verificable
-    details: Angular, TypeScript, Web Worker, pruebas automatizadas y referencia API generada con TypeDoc.
+    details: Núcleos TypeScript puros, pruebas automatizadas, integración continua, TypeDoc y despliegue estático en Vercel.
 ---
 
 <div class="print-hint">
-La memoria completa puede guardarse como PDF desde el navegador mediante <strong>Imprimir → Guardar como PDF</strong>.
+Todo el cálculo se ejecuta localmente en el navegador. No se envían datasets, autómatas ni cadenas a ningún servidor.
 </div>

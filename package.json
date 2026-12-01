@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "prestart": "npm run docs:figures && npm run api:build && npm run docs:build",
+    "prestart": "npm run corpus:build && npm run docs:figures && npm run api:build && npm run docs:build",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
@@ -11,9 +11,10 @@
     "predocs:dev": "npm run docs:figures && npm run api:build",
     "docs:dev": "vitepress dev docs",
     "docs:figures": "node scripts/generate-doc-figures.mjs",
+    "corpus:build": "node scripts/generate-automata-corpus.mjs",
     "docs:build": "vitepress build docs",
     "api:build": "typedoc",
-    "site:build": "npm run docs:figures && npm run api:build && npm run docs:build && npm run build"
+    "site:build": "npm run corpus:build && npm run docs:figures && npm run api:build && npm run docs:build && npm run build"
   },
   "private": true,
   "homepage": "https://practica-1-amc.vercel.app",
@@ -26,19 +27,19 @@
   },
   "packageManager": "npm@10.9.9",
   "dependencies": {
-    "@angular/common": "^22.2.0",
-    "@angular/compiler": "^22.2.0",
-    "@angular/core": "^22.2.0",
-    "@angular/forms": "^22.2.0",
-    "@angular/platform-browser": "^22.2.0",
-    "@angular/router": "^22.2.0",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@angular/build": "^22.2.1",
-    "@angular/cli": "^22.2.1",
-    "@angular/compiler-cli": "^22.2.0",
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
     "jsdom": "^30.0.0",
     "markdown-it-mathjax3": "^4.3.2",
     "prettier": "^3.8.1",
@@ -50,7 +51,7 @@
   "overrides": {
     "@xmldom/xmldom": "0.9.12",
     "vitepress": {
-      "vite": "6.4.4"
+      "vite": "6.4.6"
     }
   }
 }
