@@ -6,7 +6,7 @@
   "tsconfig": "tsconfig.app.json",
   "basePath": ".",
   "disableGit": true,
-  "sourceLinkTemplate": "https://github.com/acoidaan/practica-1-amc/blob/main/{path}#L{line}",
+  "sourceLinkTemplate": "https://github.com/acoidaan/practica-1-amc/blob/main/src/app/{path}#L{line}",
   "sourceLinkExternal": true,
   "favicon": "public/favicon.svg",
   "out": "docs/public/api",
