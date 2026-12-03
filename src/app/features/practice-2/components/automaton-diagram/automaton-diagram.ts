@@ -37,6 +37,8 @@ interface DragState {
   readonly offsetY: number;
 }
 
+type DiagramOutcome = 'accepted' | 'rejected';
+
 const VIEW_WIDTH = 900;
 const VIEW_HEIGHT = 560;
 const NODE_RADIUS = 31;
@@ -59,6 +61,8 @@ export class AutomatonDiagram implements OnChanges, AfterViewInit {
   @Input() activeStates: readonly StateId[] = [];
   @Input() activeTransitionIds: readonly string[] = [];
   @Input() activeLambdaTransitionIds: readonly string[] = [];
+  @Input() outcome: DiagramOutcome | undefined;
+  @Input() rejectedStates: readonly StateId[] = [];
 
   readonly viewBox = `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`;
   edges: readonly DiagramEdge[] = [];
@@ -73,13 +77,17 @@ export class AutomatonDiagram implements OnChanges, AfterViewInit {
       this.layoutStorageKey = `amc-automaton-layout:${this.hashDefinition()}`;
       this.positions = this.loadStoredPositions() ?? this.createAutomaticPositions();
     }
-    if (changes['definition'] !== undefined || changes['activeStates'] !== undefined) {
-      this.scheduleActiveStateCentering();
+    if (
+      changes['definition'] !== undefined ||
+      changes['activeStates'] !== undefined ||
+      changes['rejectedStates'] !== undefined
+    ) {
+      this.scheduleHighlightedStateCentering();
     }
   }
 
   ngAfterViewInit(): void {
-    this.scheduleActiveStateCentering();
+    this.scheduleHighlightedStateCentering();
   }
 
   positionOf(state: StateId): DiagramPoint {
@@ -94,11 +102,44 @@ export class AutomatonDiagram implements OnChanges, AfterViewInit {
     return this.activeStates.includes(state);
   }
 
+  isStateAccepted(state: StateId): boolean {
+    return this.outcome === 'accepted' && this.isStateActive(state);
+  }
+
+  isStateRejected(state: StateId): boolean {
+    return this.outcome === 'rejected' && this.rejectedStates.includes(state);
+  }
+
+  isStateRunning(state: StateId): boolean {
+    return (
+      this.isStateActive(state) && !this.isStateAccepted(state) && !this.isStateRejected(state)
+    );
+  }
+
   isEdgeActive(edge: DiagramEdge): boolean {
     return (
       edge.transitionIds.some((id) => this.activeTransitionIds.includes(id)) ||
       edge.lambdaTransitionIds.some((id) => this.activeLambdaTransitionIds.includes(id))
     );
+  }
+
+  isEdgeAccepted(edge: DiagramEdge): boolean {
+    return this.outcome === 'accepted' && this.isEdgeActive(edge);
+  }
+
+  isEdgeRejected(edge: DiagramEdge): boolean {
+    return this.outcome === 'rejected' && this.isEdgeActive(edge);
+  }
+
+  isEdgeRunning(edge: DiagramEdge): boolean {
+    return this.isEdgeActive(edge) && this.outcome === undefined;
+  }
+
+  edgeMarker(edge: DiagramEdge): string {
+    if (this.isEdgeAccepted(edge)) return 'url(#automaton-arrow-accepted)';
+    if (this.isEdgeRejected(edge)) return 'url(#automaton-arrow-rejected)';
+    if (this.isEdgeRunning(edge)) return 'url(#automaton-arrow-active)';
+    return 'url(#automaton-arrow)';
   }
 
   edgeLabel(edge: DiagramEdge): string {
@@ -242,15 +283,25 @@ export class AutomatonDiagram implements OnChanges, AfterViewInit {
       .export-background { fill: #f8f8fc; }
       .transition-edge, .initial-arrow { fill: none; stroke: #8a8f9d; stroke-linecap: round; stroke-width: 2.2; }
       .transition-edge-active { stroke: #e87500; stroke-width: 4.5; }
+      .transition-edge-accepted { stroke: #168a55; stroke-width: 4.5; }
+      .transition-edge-rejected { stroke: #c83d48; stroke-width: 4.5; }
       #automaton-arrow path { fill: #8a8f9d; }
       #automaton-arrow-active path { fill: #e87500; }
+      #automaton-arrow-accepted path { fill: #168a55; }
+      #automaton-arrow-rejected path { fill: #c83d48; }
       .transition-label, .initial-label { fill: #4a4f5d; font-family: monospace; font-size: 13px; font-weight: 700; paint-order: stroke; stroke: white; stroke-width: 8px; text-anchor: middle; }
       .transition-label-active { fill: #b14f00; font-weight: 900; }
+      .transition-label-accepted { fill: #087343; font-weight: 900; }
+      .transition-label-rejected { fill: #a92d37; font-weight: 900; }
       .initial-label { fill: #667085; font-family: sans-serif; font-size: 11px; stroke-width: 6px; }
       .state-circle, .final-circle { fill: white; stroke: #333847; stroke-width: 2.5; }
       .final-circle { fill: none; stroke-width: 1.8; }
       .state-node-active .state-circle { fill: #fff0df; stroke: #e87500; stroke-width: 4; }
       .state-node-active .final-circle { stroke: #e87500; stroke-width: 2.5; }
+      .state-node-accepted .state-circle { fill: #e6f7ed; stroke: #168a55; stroke-width: 4; }
+      .state-node-accepted .final-circle { stroke: #168a55; stroke-width: 2.8; }
+      .state-node-rejected .state-circle { fill: #fdebed; stroke: #c83d48; stroke-width: 4; }
+      .state-node-rejected .final-circle { stroke: #c83d48; stroke-width: 2.8; }
       .state-label { fill: #171923; font-family: monospace; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
     `;
     const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -269,15 +320,19 @@ export class AutomatonDiagram implements OnChanges, AfterViewInit {
     URL.revokeObjectURL(url);
   }
 
-  private scheduleActiveStateCentering(): void {
+  private scheduleHighlightedStateCentering(): void {
     if (this.centeringFrame !== undefined) cancelAnimationFrame(this.centeringFrame);
     this.centeringFrame = requestAnimationFrame(() => {
       this.centeringFrame = undefined;
       const frame = this.canvasFrame?.nativeElement;
       const svg = this.diagramSvg?.nativeElement;
-      if (frame === undefined || svg === undefined || this.activeStates.length === 0) return;
+      const highlightedStates =
+        this.outcome === 'rejected' && this.rejectedStates.length > 0
+          ? this.rejectedStates
+          : this.activeStates;
+      if (frame === undefined || svg === undefined || highlightedStates.length === 0) return;
 
-      const activePositions = this.activeStates.map((state) => this.positionOf(state));
+      const activePositions = highlightedStates.map((state) => this.positionOf(state));
       const centerX =
         activePositions.reduce((sum, position) => sum + position.x, 0) / activePositions.length;
       const renderedX = (centerX / VIEW_WIDTH) * svg.clientWidth;

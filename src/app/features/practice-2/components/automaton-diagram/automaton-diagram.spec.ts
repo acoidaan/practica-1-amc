@@ -47,6 +47,39 @@ describe('AutomatonDiagram', () => {
     expect(host.querySelectorAll('.transition-edge-active')).toHaveLength(2);
   });
 
+  it('marks accepting final states and their transitions in green', () => {
+    const fixture = TestBed.createComponent(AutomatonDiagram);
+    fixture.componentRef.setInput('definition', definition);
+    fixture.componentRef.setInput('activeStates', ['q1', 'q2']);
+    fixture.componentRef.setInput('activeTransitionIds', ['t0']);
+    fixture.componentRef.setInput('outcome', 'accepted');
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(
+      [...host.querySelectorAll('.state-node-accepted title')].map((node) => node.textContent),
+    ).toEqual(['q1', 'q2']);
+    expect(host.querySelectorAll('.state-node-active')).toHaveLength(0);
+    expect(host.querySelectorAll('.transition-edge-accepted')).toHaveLength(2);
+  });
+
+  it('marks a rejected configuration and its last transition in red', () => {
+    const fixture = TestBed.createComponent(AutomatonDiagram);
+    fixture.componentRef.setInput('definition', definition);
+    fixture.componentRef.setInput('activeStates', ['q1']);
+    fixture.componentRef.setInput('activeTransitionIds', ['t1']);
+    fixture.componentRef.setInput('outcome', 'rejected');
+    fixture.componentRef.setInput('rejectedStates', ['q1']);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.state-node-rejected title')?.textContent).toBe('q1');
+    expect(host.querySelectorAll('.transition-edge-rejected')).toHaveLength(1);
+    expect(host.querySelector('.transition-edge-rejected')?.getAttribute('marker-end')).toBe(
+      'url(#automaton-arrow-rejected)',
+    );
+  });
+
   it('exports the current diagram as a standalone SVG', () => {
     const fixture = TestBed.createComponent(AutomatonDiagram);
     fixture.componentRef.setInput('definition', definition);

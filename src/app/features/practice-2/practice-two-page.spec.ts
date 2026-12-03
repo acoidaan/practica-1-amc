@@ -77,9 +77,7 @@ describe('PracticeTwoPage', () => {
     ).toEqual(['q0']);
     expect(host.querySelectorAll('.transition-edge-active')).toHaveLength(0);
 
-    page.nextStep();
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
+    (host.querySelector('.next-button') as HTMLButtonElement).click();
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -89,6 +87,32 @@ describe('PracticeTwoPage', () => {
       [...host.querySelectorAll('.state-node-active title')].map((node) => node.textContent),
     ).toEqual(['q1']);
     expect(host.querySelectorAll('.transition-edge-active')).toHaveLength(1);
+
+    (host.querySelector('.next-button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(page.simulationOutcome).toBe('accepted');
+    expect(host.querySelector('.state-node-accepted title')?.textContent).toBe('q3');
+    expect(host.querySelectorAll('.transition-edge-accepted')).toHaveLength(1);
+  });
+
+  it('marks the last existing state in red when the automaton dies in the empty set', async () => {
+    const fixture = TestBed.createComponent(PracticeTwoPage);
+    const page = fixture.componentInstance;
+    page.inputText = '00';
+    page.simulateAll();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(page.trace?.accepted).toBe(false);
+    expect(page.currentStep?.afterStates).toEqual([]);
+    expect(page.rejectedDiagramStates).toEqual(['q1']);
+    expect(host.querySelector('.state-node-rejected title')?.textContent).toBe('q1');
+    expect(host.querySelectorAll('.transition-edge-rejected')).toHaveLength(0);
+    expect(host.querySelector('.macrostate-rejected')?.textContent).toContain('∅');
   });
 
   it('reports invalid manual input without replacing the active automaton', () => {

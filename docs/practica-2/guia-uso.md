@@ -82,7 +82,11 @@ Al cambiar la cadena se limpia el resultado anterior.
 - resultado `ACEPTADA` o `RECHAZADA`;
 - estados y arcos correspondientes al último paso.
 
-La cadena se acepta si la configuración final contiene al menos un estado final.
+La cadena se acepta si la configuración final contiene al menos un estado final. Mientras la ejecución está en curso, la configuración y los arcos utilizados se muestran en naranja. Al terminar:
+
+- una configuración aceptada y su última transición se muestran en verde;
+- una configuración rechazada y su última transición se muestran en rojo;
+- si el autómata cae en `∅`, se colorean en rojo los estados desde los que se intentó consumir el símbolo que no tenía salida.
 
 ## 6. Simular paso a paso
 

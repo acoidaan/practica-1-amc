@@ -22,6 +22,7 @@ import { formatSymbolLiteral } from './core/symbol-literal';
 
 type ExampleType = 'AFD' | 'AFND';
 type SimulationMode = 'full' | 'step';
+type SimulationOutcome = 'accepted' | 'rejected';
 
 /** Complete browser coordinator for loading, validating and simulating Practice 2 automata. */
 @Component({
@@ -70,6 +71,18 @@ export class PracticeTwoPage {
 
   get canGoBack(): boolean {
     return this.trace !== undefined && this.visibleStepIndex > 0;
+  }
+
+  get simulationOutcome(): SimulationOutcome | undefined {
+    if (!this.isSimulationComplete || this.trace === undefined) return undefined;
+    return this.trace.accepted ? 'accepted' : 'rejected';
+  }
+
+  get rejectedDiagramStates(): readonly StateId[] {
+    if (this.simulationOutcome !== 'rejected' || this.currentStep === undefined) return [];
+    return this.currentStep.afterStates.length > 0
+      ? this.currentStep.afterStates
+      : this.currentStep.beforeStates;
   }
 
   onSourceChanged(sourceText: string): void {

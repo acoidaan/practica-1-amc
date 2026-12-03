@@ -316,6 +316,8 @@
             [activeStates]="currentStep?.afterStates ?? [process.definition.initialState]"
             [activeTransitionIds]="currentStep?.transitionIds ?? []"
             [activeLambdaTransitionIds]="currentStep?.lambdaTransitionIds ?? []"
+            [outcome]="simulationOutcome"
+            [rejectedStates]="rejectedDiagramStates"
           />
         </div>
 
@@ -329,12 +331,22 @@
                 </div>
               </div>
 
-              <div class="macrostate-display">
-                <span
-                  >Estado{{ simulation.automatonType === 'AFND' ? 's' : '' }} activo{{
-                    simulation.automatonType === 'AFND' ? 's' : ''
-                  }}</span
-                >
+              <div
+                class="macrostate-display"
+                [class.macrostate-accepted]="simulationOutcome === 'accepted'"
+                [class.macrostate-rejected]="simulationOutcome === 'rejected'"
+              >
+                <span>
+                  @if (simulationOutcome === 'accepted') {
+                    Configuración aceptada
+                  } @else if (simulationOutcome === 'rejected') {
+                    Configuración rechazada
+                  } @else {
+                    Estado{{ simulation.automatonType === 'AFND' ? 's' : '' }} activo{{
+                      simulation.automatonType === 'AFND' ? 's' : ''
+                    }}
+                  }
+                </span>
                 <strong>{{ formatStates(currentStep?.afterStates ?? []) }}</strong>
               </div>
             </article>
@@ -369,7 +381,9 @@
           } @else {
             <div class="simulation-empty">
               <span aria-hidden="true">→</span>
-              <p>El diagrama mostrará en naranja cada estado y transición recorridos.</p>
+              <p>
+                El diagrama usa naranja durante la ejecución, verde al aceptar y rojo al rechazar.
+              </p>
             </div>
           }
         </div>

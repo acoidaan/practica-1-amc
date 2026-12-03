@@ -230,7 +230,7 @@ El flujo de la página es:
 2. detalle técnico validado;
 3. escenario de simulación con controles, diagrama e historial.
 
-El diagrama se sitúa junto a los controles de reproducción para que la ejecución pueda seguirse directamente sobre el autómata. En escritorio se mantiene visible mientras avanza el historial; en móvil el lienzo centra automáticamente el estado o macroestado activo. Sobre el SVG se muestran el paso, el símbolo consumido y el resultado provisional.
+El diagrama se sitúa junto a los controles de reproducción para que la ejecución pueda seguirse directamente sobre el autómata. En escritorio se mantiene visible mientras avanza el historial; en móvil el lienzo centra automáticamente el estado o macroestado activo. Sobre el SVG se muestran el paso, el símbolo consumido y el resultado provisional. El color distingue el estado de la ejecución: naranja mientras continúa, verde para la configuración aceptada y rojo para la rechazada. Cuando una transición ausente conduce a `∅`, se conserva en rojo la última configuración existente para mostrar exactamente dónde murió la ejecución.
 
 Las tablas se mantienen como comprobación precisa, pero el diagrama es la representación principal. Los errores aparecen junto al editor y no sustituyen silenciosamente el último autómata válido. Para mejorar la fluidez se eliminaron desenfoques de fondo y sombras SVG costosas, se redujeron repintados y el componente gráfico utiliza detección de cambios `OnPush`.
 

@@ -43,6 +43,28 @@
         >
           <path d="M 0 0 L 10 5 L 0 10 z"></path>
         </marker>
+        <marker
+          id="automaton-arrow-accepted"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z"></path>
+        </marker>
+        <marker
+          id="automaton-arrow-rejected"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z"></path>
+        </marker>
       </defs>
 
       <path
@@ -62,15 +84,17 @@
         @for (edge of edges; track edge.id) {
           <path
             class="transition-edge"
-            [class.transition-edge-active]="isEdgeActive(edge)"
+            [class.transition-edge-active]="isEdgeRunning(edge)"
+            [class.transition-edge-accepted]="isEdgeAccepted(edge)"
+            [class.transition-edge-rejected]="isEdgeRejected(edge)"
             [attr.d]="edgePath(edge)"
-            [attr.marker-end]="
-              isEdgeActive(edge) ? 'url(#automaton-arrow-active)' : 'url(#automaton-arrow)'
-            "
+            [attr.marker-end]="edgeMarker(edge)"
           ></path>
           <text
             class="transition-label"
-            [class.transition-label-active]="isEdgeActive(edge)"
+            [class.transition-label-active]="isEdgeRunning(edge)"
+            [class.transition-label-accepted]="isEdgeAccepted(edge)"
+            [class.transition-label-rejected]="isEdgeRejected(edge)"
             [attr.x]="edgeLabelPosition(edge).x"
             [attr.y]="edgeLabelPosition(edge).y"
           >
@@ -83,7 +107,9 @@
         @for (state of definition.states; track state) {
           <g
             class="state-node"
-            [class.state-node-active]="isStateActive(state)"
+            [class.state-node-active]="isStateRunning(state)"
+            [class.state-node-accepted]="isStateAccepted(state)"
+            [class.state-node-rejected]="isStateRejected(state)"
             [class.state-node-initial]="state === definition.initialState"
             role="button"
             tabindex="0"
@@ -112,6 +138,8 @@
   <div class="diagram-legend" aria-label="Leyenda">
     <span><i class="legend-state"></i> Estado</span>
     <span><i class="legend-final"></i> Final</span>
-    <span><i class="legend-active"></i> Configuración o transición activa</span>
+    <span><i class="legend-active"></i> En curso</span>
+    <span><i class="legend-accepted"></i> Aceptación</span>
+    <span><i class="legend-rejected"></i> Rechazo</span>
   </div>
 </section>

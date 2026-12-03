@@ -743,6 +743,24 @@ tbody tr + tr td {
   letter-spacing: -0.04em;
 }
 
+.macrostate-display.macrostate-accepted {
+  background: var(--green-soft);
+}
+
+.macrostate-display.macrostate-accepted span,
+.macrostate-display.macrostate-accepted strong {
+  color: var(--green);
+}
+
+.macrostate-display.macrostate-rejected {
+  background: var(--red-soft);
+}
+
+.macrostate-display.macrostate-rejected span,
+.macrostate-display.macrostate-rejected strong {
+  color: var(--red);
+}
+
 .playback-controls {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

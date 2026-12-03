@@ -90,10 +90,23 @@ svg {
     stroke-width 120ms ease;
 }
 
-.transition-edge-active {
-  stroke: #e87500;
+.transition-edge-active,
+.transition-edge-accepted,
+.transition-edge-rejected {
   stroke-width: 4.5;
   animation: activate-edge 240ms ease-out;
+}
+
+.transition-edge-active {
+  stroke: #e87500;
+}
+
+.transition-edge-accepted {
+  stroke: #168a55;
+}
+
+.transition-edge-rejected {
+  stroke: #c83d48;
 }
 
 #automaton-arrow path {
@@ -102,6 +115,14 @@ svg {
 
 #automaton-arrow-active path {
   fill: #e87500;
+}
+
+#automaton-arrow-accepted path {
+  fill: #168a55;
+}
+
+#automaton-arrow-rejected path {
+  fill: #c83d48;
 }
 
 .transition-label,
@@ -117,9 +138,22 @@ svg {
   text-anchor: middle;
 }
 
+.transition-label-active,
+.transition-label-accepted,
+.transition-label-rejected {
+  font-weight: 900;
+}
+
 .transition-label-active {
   fill: #b14f00;
-  font-weight: 900;
+}
+
+.transition-label-accepted {
+  fill: #087343;
+}
+
+.transition-label-rejected {
+  fill: #a92d37;
 }
 
 .initial-label {
@@ -176,6 +210,30 @@ svg {
   stroke-width: 2.5;
 }
 
+.state-node-accepted .state-circle {
+  fill: #e6f7ed;
+  stroke: #168a55;
+  stroke-width: 4;
+  animation: accept-state 240ms ease-out;
+}
+
+.state-node-accepted .final-circle {
+  stroke: #168a55;
+  stroke-width: 2.8;
+}
+
+.state-node-rejected .state-circle {
+  fill: #fdebed;
+  stroke: #c83d48;
+  stroke-width: 4;
+  animation: reject-state 240ms ease-out;
+}
+
+.state-node-rejected .final-circle {
+  stroke: #c83d48;
+  stroke-width: 2.8;
+}
+
 .state-label {
   fill: #171923;
   font-family: 'SFMono-Regular', Consolas, monospace;
@@ -222,6 +280,16 @@ svg {
   background: #fff0df;
 }
 
+.diagram-legend .legend-accepted {
+  border-color: #168a55;
+  background: #e6f7ed;
+}
+
+.diagram-legend .legend-rejected {
+  border-color: #c83d48;
+  background: #fdebed;
+}
+
 @keyframes activate-edge {
   from {
     stroke-width: 7;
@@ -231,6 +299,20 @@ svg {
 @keyframes activate-state {
   from {
     fill: #ffd59f;
+    stroke-width: 7;
+  }
+}
+
+@keyframes accept-state {
+  from {
+    fill: #bdebcf;
+    stroke-width: 7;
+  }
+}
+
+@keyframes reject-state {
+  from {
+    fill: #f7bdc3;
     stroke-width: 7;
   }
 }
@@ -260,6 +342,12 @@ svg {
   .state-circle,
   .final-circle {
     transition: none;
+    animation: none;
+  }
+
+  .state-node-active .state-circle,
+  .state-node-accepted .state-circle,
+  .state-node-rejected .state-circle {
     animation: none;
   }
 }
